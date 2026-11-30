@@ -4,6 +4,7 @@
 # Required env: VLM_URL (OpenAI-compatible server), VLM_MODEL (vision model name), SAVANT_VLM_API_KEY if the server
 # needs one. Optional: WEIGHTS (default markit/markit_yolo.pt, which has a fitted error_model.json next to it),
 # SUFFIX (default 2.6.4).
+# Usage: run_markit_testvids.sh [VIDEO...]  (default: all; VIDEO is Kraklanda_short, Saro_roundabout or Ekas_T)
 set -euo pipefail
 
 : "${VLM_URL:?set VLM_URL, e.g. http://localhost:8000}"
@@ -42,10 +43,21 @@ open(path, "w").write(text)
 EOF
 }
 
-run Kraklanda_short --vlm-interval 15 --vlm-max-frames 6
-run Saro_roundabout --exclusion-mask TestVids/Saro_roundabout/Saro_roundabout_mask.png \
-    --aruco-csv TestVids/Saro_roundabout/Saro_aruco.csv \
-    --visual-markers TestVids/Saro_roundabout/Saro_visualmarkers.csv \
-    --vlm-interval 30 --vlm-max-frames 10
-run Ekas_T --exclusion-mask TestVids/Ekas_T/Ekas_T_mask.png --vlm-interval 30 --vlm-max-frames 10
+run_video() {
+    case $1 in
+        Kraklanda_short) run Kraklanda_short --vlm-interval 15 --vlm-max-frames 6 ;;
+        Saro_roundabout) run Saro_roundabout --exclusion-mask TestVids/Saro_roundabout/Saro_roundabout_mask.png \
+            --aruco-csv TestVids/Saro_roundabout/Saro_aruco.csv \
+            --visual-markers TestVids/Saro_roundabout/Saro_visualmarkers.csv \
+            --vlm-interval 30 --vlm-max-frames 10 ;;
+        Ekas_T) run Ekas_T --exclusion-mask TestVids/Ekas_T/Ekas_T_mask.png --vlm-interval 30 --vlm-max-frames 10 ;;
+    esac
+}
+
+videos=(Kraklanda_short Saro_roundabout Ekas_T)
+selected=("${@:-${videos[@]}}")
+for v in "${selected[@]}"; do  # validate all names before starting long runs
+    [[ " ${videos[*]} " == *" $v "* ]] || { echo "unknown video '$v' (choose from: ${videos[*]})" >&2; exit 1; }
+done
+for v in "${selected[@]}"; do run_video "$v"; done
 echo "=== done ($(date +%T))"
