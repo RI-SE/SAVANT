@@ -49,7 +49,7 @@ uv sync --extra all-apps
 4. **Train** - Use `trainit` to fine-tune models with corrected data
 5. **Iterate** - Re-run markit with improved model
 
-![SAVANT edit screenshot](./docs/SAVANTedit.png)
+https://github.com/user-attachments/assets/31449e6b-2ca5-4602-a8c7-656f9c43bd97
 
 ## Changelog
 
